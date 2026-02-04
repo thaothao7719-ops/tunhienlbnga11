@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phiếu Học Tập: Liên Bang Nga - Địa Lí 11</title>
+    <style>
+        :root {
+            --primary-blue: #1A237E; /* Xanh đậm */
+            --accent-yellow: #FFD54F; /* Vàng */
+            --highlight-pink: #C2185B; /* Hồng đậm */
+            --bg-color: #f4f6f8;
+            --card-bg: #ffffff;
+            --success: #4CAF50;
+            --error: #F44336;
+            --text-main: #333;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* HEADER */
+        header {
+            text-align: center;
+            background: linear-gradient(135deg, var(--primary-blue), #283593);
+            color: white;
+            padding: 30px 20px;
+            border-radius: 20px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(26, 35, 126, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255, 213, 79, 0.1) 10%, transparent 10%);
+            background-size: 20px 20px;
+            opacity: 0.5;
+            pointer-events: none;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-yellow);
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.2);
+        }
+
+        h2.subtitle {
+            margin: 10px 0 0;
+            font-size: 1.1rem;
+            font-weight: 400;
+            opacity: 0.9;
+        }
+
+        /* CARD STYLE */
+        .card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--accent-yellow);
+            transition: transform 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-3px);
+        }
+
+        .section-title {
+            color: var(--primary-blue);
+            border-bottom: 2px solid var(--accent-yellow);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            font-size: 1.3rem;
+        }
+
+        .section-title span {
+            margin-right: 10px;
+            font-size: 1.5rem;
+        }
+
+        /* PART A: DRAG & DROP (CLICK & MOVE) */
+        .drag-container {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .source-zone {
+            width: 100%;
+            min-height: 60px;
+            padding: 10px;
+            background: #eef1f5;
+            border-radius: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            border: 2px dashed #bdc3c7;
+        }
+
+        .drop-zone {
+            flex: 1;
+            min-width: 280px;
+            min-height: 150px;
+            background: #fff;
+            border: 2px solid var(--primary-blue);
+            border-radius: 10px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .drop-zone h3 {
+            text-align: center;
+            margin: 0 0 10px 0;
+            color: var(--primary-blue);
+            font-size: 1.1rem;
+        }
+
+        .draggable-item {
+            background: var(--accent-yellow);
+            color: #333;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 500;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            user-select: none;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+
+        .draggable-item.selected {
+            border-color: var(--highlight-pink);
+            transform: scale(1.05);
+            background: #fff9c4;
+        }
+
+        /* PART B: MATCHING */
+        .matching-container {
+            display: flex;
+            justify-content: space-between;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .match-column {
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .match-item {
+            background: white;
+            border: 1px solid #ddd;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .match-item:hover {
+            background-color: #f0f0f0;
+        }
+
+        .match-item.selected {
+            background-color: #e8eaf6;
+            border-color: var(--primary-blue);
+            font-weight: bold;
+        }
+
+        .match-item.matched {
+            border-color: transparent;
+            color: white;
+            cursor: default;
+        }
+
+        /* PART C: MCQ */
+        .question-block {
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .question-text {
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #444;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+        }
+
+        .option-label {
+            display: block;
+            padding: 10px 15px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 1px solid #eee;
+            transition: all 0.2s;
+        }
+
+        .option-label:hover {
+            background: #e3f2fd;
+        }
+
+        input[type="radio"] {
+            margin-right: 10px;
+            accent-color: var(--primary-blue);
+        }
+        
+        input[type="radio"]:checked + span {
+            font-weight: bold;
+            color: var(--primary-blue);
+        }
+
+        /* PART D: TRUE/FALSE */
+        .tf-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px dashed #ddd;
+        }
+
+        .tf-statement {
+            flex: 2;
+            padding-right: 15px;
+        }
+
+        .tf-options {
+            flex: 1;
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            min-width: 120px;
+        }
+
+        /* FEEDBACK & RESULTS */
+        .feedback {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            display: none;
+        }
+
+        .feedback.correct {
+            background-color: #E8F5E9;
+            color: #2E7D32;
+            border: 1px solid #A5D6A7;
+            display: block;
+        }
+
+        .feedback.incorrect {
+            background-color: #FFEBEE;
+            color: #C62828;
+            border: 1px solid #FFCDD2;
+            display: block;
+        }
+
+        .result-panel {
+            text-align: center;
+            padding: 20px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+            margin-top: 30px;
+            display: none;
+        }
+
+        .score-circle {
+            width: 120px;
+            height: 120px;
+            background: var(--primary-blue);
+            color: var(--accent-yellow);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 0 auto 15px;
+            border: 5px solid var(--accent-yellow);
+        }
+
+        .result-msg {
+            font-size: 1.5rem;
+            color: var(--highlight-pink);
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        /* CONTROLS */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 30px;
+            margin-bottom: 50px;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            text-transform: uppercase;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        /* STYLE CHO Ô NHẬP LIỆU */
+        .input-field {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            margin-top: 5px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+            background: #fafafa;
+        }
+        
+        .input-field:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            background: #fff;
+        }
+
+        .student-info-label {
+            font-weight: bold; 
+            color: var(--primary-blue);
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-submit {
+            background-color: var(--primary-blue);
+            color: white;
+            box-shadow: 0 4px 10px rgba(26, 35, 126, 0.4);
+        }
+
+        .btn-reset {
+            background-color: var(--accent-yellow);
+            color: var(--primary-blue);
+            box-shadow: 0 4px 10px rgba(255, 213, 79, 0.4);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 600px) {
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            .tf-row {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .tf-options {
+                width: 100%;
+                justify-content: flex-start;
+                margin-top: 10px;
+            }
+            .btn {
+                padding: 12px 25px;
+                font-size: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Phiếu Học Tập Tương Tác</h1>
+        <h2 class="subtitle">Bài 19: Vị trí địa lí, điều kiện tự nhiên Liên bang Nga</h2>
+    </header>
+
+    <!-- THÔNG TIN HỌC SINH -->
+    <div class="card" style="border-left: 5px solid var(--highlight-pink);">
+        <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+            <div style="flex: 2; min-width: 250px;">
+                <label class="student-info-label">Họ và tên học sinh:</label>
+                <input type="text" class="input-field" placeholder="Nhập họ và tên của em...">
+            </div>
+            <div style="flex: 1; min-width: 150px;">
+                <label class="student-info-label">Lớp:</label>
+                <input type="text" class="input-field" placeholder="VD: 11A1">
+            </div>
+        </div>
+    </div>
+
+    <!-- PHẦN A -->
+    <div class="card" id="part-a">
+        <div class="section-title"><span>🌍</span> PHẦN A. KÉO - THẢ (hoặc Nhấn chọn - Nhấn chuyển)</div>
+        <p><i>Sắp xếp các ý sau vào nhóm Thuận lợi hoặc Khó khăn.</i></p>
+        
+        <div class="source-zone" id="source-zone">
+            <div class="draggable-item" data-id="a1" onclick="selectItem(this)">Giao thương thuận lợi với Á - Âu</div>
+            <div class="draggable-item" data-id="a2" onclick="selectItem(this)">Lãnh thổ trải dài nhiều múi giờ</div>
+            <div class="draggable-item" data-id="a3" onclick="selectItem(this)">Có đường bờ biển dài</div>
+            <div class="draggable-item" data-id="a4" onclick="selectItem(this)">Khí hậu lạnh giá diện rộng</div>
+        </div>
+        <br>
+        <div class="drag-container">
+            <div class="drop-zone" id="zone-pros" onclick="moveToZone(this, 'pros')">
+                <h3>😊 THUẬN LỢI</h3>
+            </div>
+            <div class="drop-zone" id="zone-cons" onclick="moveToZone(this, 'cons')">
+                <h3>😓 KHÓ KHĂN</h3>
+            </div>
+        </div>
+        <div class="feedback" id="feedback-a"></div>
+    </div>
+
+    <!-- PHẦN B -->
+    <div class="card" id="part-b">
+        <div class="section-title"><span>🏔️</span> PHẦN B. NỐI CẶP</div>
+        <p><i>Chọn một ô bên trái, sau đó chọn ô tương ứng bên phải để nối.</i></p>
+        
+        <div class="matching-container">
+            <div class="match-column" id="col-left">
+                <!-- JS will inject items -->
+            </div>
+            <div class="match-column" id="col-right">
+                <!-- JS will inject items -->
+            </div>
+        </div>
+        <div class="feedback" id="feedback-b"></div>
+    </div>
+
+    <!-- PHẦN C -->
+    <div class="card" id="part-c">
+        <div class="section-title"><span>🌲</span> PHẦN C. TRẮC NGHIỆM</div>
+        <div id="quiz-container">
+            <!-- JS will inject questions -->
+        </div>
+    </div>
+
+    <!-- PHẦN D -->
+    <div class="card" id="part-d">
+        <div class="section-title"><span>🌊</span> PHẦN D. ĐÚNG / SAI</div>
+        <div id="tf-container">
+            <!-- JS will inject questions -->
+        </div>
+        <div class="feedback" id="feedback-d"></div>
+    </div>
+
+    <!-- CONTROLS -->
+    <div class="controls">
+        <button class="btn btn-reset" onclick="resetAll()">🟠 LÀM LẠI</button>
+        <button class="btn btn-submit" onclick="submitAll()">🔵 CHẤM ĐIỂM</button>
+    </div>
+
+    <!-- RESULT -->
+    <div class="result-panel" id="result-panel">
+        <div class="result-msg" id="result-msg">Xuất sắc!</div>
+        <div class="score-circle" id="score-display">10</div>
+        <p>Bạn đã trả lời đúng <span id="correct-count">0</span> trên tổng số <span id="total-count">0</span> ý.</p>
+    </div>
+
+</div>
+
+<script>
+    // --- DATA ---
+    const dataPartA = {
+        pros: ['a1', 'a3'], // Giao thương, Bờ biển
+        cons: ['a2', 'a4']  // Múi giờ, Khí hậu
+    };
+
+    const dataPartB = [
+        { id: 'b1', left: 'Đồng bằng Đông Âu', right: 'Thuận lợi trồng trọt' },
+        { id: 'b2', left: 'Rừng tai-ga', right: 'Phát triển lâm nghiệp' },
+        { id: 'b3', left: 'Khí hậu băng giá', right: 'Hạn chế sản xuất nông nghiệp' },
+        { id: 'b4', left: 'Núi và cao nguyên Trung Xi-bia', right: 'Khó khăn cho cư trú' }
+    ];
+
+    const dataPartC = [
+        { q: "Liên bang Nga nằm ở khu vực nào?", opts: ["Bắc Âu", "Đông Âu và Bắc Á", "Tây Âu", "Nam Á"], ans: 1 },
+        { q: "Sông chia Nga thành hai phần Đông – Tây?", opts: ["Vôn-ga", "Ô-bi", "I-ê-nít-xây", "Lê-na"], ans: 2 },
+        { q: "Địa hình chủ yếu phía Đông Nga?", opts: ["Đồng bằng", "Cao nguyên và núi cao", "Vùng trũng", "Bán bình nguyên"], ans: 1 },
+        { q: "Kiểu rừng chiếm diện tích lớn nhất?", opts: ["Rừng lá rộng", "Rừng hỗn hợp", "Rừng ngập mặn", "Rừng tai-ga"], ans: 3 },
+        { q: "Hồ nước ngọt sâu nhất thế giới?", opts: ["Hồ Victoria", "Hồ Superior", "Hồ Bai-can", "Hồ Michigan"], ans: 2 },
+        { q: "Kiểu khí hậu phổ biến nhất?", opts: ["Cận nhiệt đới", "Ôn đới lục địa", "Cực đới", "Nhiệt đới gió mùa"], ans: 1 },
+        { q: "Đặc điểm khoáng sản nổi bật?", opts: ["Nghèo nàn", "Chỉ có dầu khí", "Đa dạng, trữ lượng lớn", "Đang cạn kiệt"], ans: 2 },
+        { q: "Vai trò chính của biển?", opts: ["Du lịch nghỉ dưỡng", "Phát triển kinh tế biển", "Cung cấp nước ngọt", "Làm muối"], ans: 1 },
+        { q: "Khó khăn lớn nhất về khí hậu?", opts: ["Nóng ẩm", "Khô hạn", "Lạnh giá, băng tuyết kéo dài", "Bão lũ"], ans: 2 },
+        { q: "Đồng bằng Tây Xi-bia thuận lợi nhất cho ngành?", opts: ["Chăn nuôi", "Lâm nghiệp", "Trồng trọt", "Đánh cá"], ans: 2 } // Note: Original Prompt said C. Trong trot.
+    ];
+
+    const dataPartD = [
+        { q: "Nga giáp Thái Bình Dương ở phía Đông", ans: true },
+        { q: "Tất cả các sông Nga không bị đóng băng", ans: false },
+        { q: "Khí hậu đa dạng tạo điều kiện nông nghiệp phong phú", ans: true },
+        { q: "Núi U-ran là ranh giới giữa Nga Âu và Nga Á", ans: true }
+    ];
+
+    // --- STATE ---
+    let selectedItemA = null;
+    let selectedLeftB = null;
+    let matchesB = {}; // { leftId: rightId }
+    let colors = ['#e91e63', '#9c27b0', '#2196f3', '#009688']; // Colors for connections
+
+    // --- INIT ---
+    function init() {
+        renderPartB();
+        renderPartC();
+        renderPartD();
+    }
+
+    // --- PART A LOGIC ---
+    function selectItem(el) {
+        // Remove selected class from all items
+        document.querySelectorAll('.draggable-item').forEach(i => i.classList.remove('selected'));
+        // Select new one
+        el.classList.add('selected');
+        selectedItemA = el;
+    }
+
+    function moveToZone(zone, type) {
+        if (selectedItemA) {
+            zone.appendChild(selectedItemA);
+            selectedItemA.classList.remove('selected');
+            selectedItemA.dataset.currentZone = type;
+            selectedItemA = null;
+        }
+    }
+
+    // --- PART B LOGIC ---
+    function renderPartB() {
+        const leftCol = document.getElementById('col-left');
+        const rightCol = document.getElementById('col-right');
+        
+        // Shuffle right side for challenge
+        let rightItems = [...dataPartB].sort(() => Math.random() - 0.5);
+
+        dataPartB.forEach(item => {
+            leftCol.innerHTML += `<div class="match-item" id="left-${item.id}" onclick="clickLeft('${item.id}')">${item.left}</div>`;
+        });
+
+        rightItems.forEach(item => {
+            rightCol.innerHTML += `<div class="match-item" id="right-${item.id}" onclick="clickRight('${item.id}')">${item.right}</div>`;
+        });
+    }
+
+    function clickLeft(id) {
+        // If already matched, ignore
+        if (matchesB[id]) return;
+
+        // Reset previous selection
+        document.querySelectorAll('#col-left .match-item').forEach(el => {
+            if (!el.classList.contains('matched')) el.classList.remove('selected');
+        });
+
+        selectedLeftB = id;
+        document.getElementById(`left-${id}`).classList.add('selected');
+    }
+
+    function clickRight(id) {
+        if (!selectedLeftB) return;
+        
+        // Check if this right item is already matched
+        if (Object.values(matchesB).includes(id)) return;
+
+        // Create Match
+        matchesB[selectedLeftB] = id;
+        
+        // Visual Update
+        const color = colors[Object.keys(matchesB).length % colors.length];
+        
+        const leftEl = document.getElementById(`left-${selectedLeftB}`);
+        const rightEl = document.getElementById(`right-${id}`);
+
+        leftEl.classList.remove('selected');
+        leftEl.classList.add('matched');
+        leftEl.style.backgroundColor = color;
+        leftEl.style.borderColor = color;
+
+        rightEl.classList.add('matched');
+        rightEl.style.backgroundColor = color;
+        rightEl.style.borderColor = color;
+
+        selectedLeftB = null;
+    }
+
+    // --- PART C LOGIC ---
+    function renderPartC() {
+        const container = document.getElementById('quiz-container');
+        dataPartC.forEach((item, idx) => {
+            let html = `<div class="question-block" id="q${idx}">
+                <div class="question-text">Câu ${idx + 1}: ${item.q}</div>
+                <div class="options-grid">`;
+            
+            item.opts.forEach((opt, optIdx) => {
+                html += `<label class="option-label">
+                    <input type="radio" name="q${idx}" value="${optIdx}">
+                    <span>${String.fromCharCode(65 + optIdx)}. ${opt}</span>
+                </label>`;
+            });
+
+            html += `</div><div class="feedback"></div></div>`;
+            container.innerHTML += html;
+        });
+    }
+
+    // --- PART D LOGIC ---
+    function renderPartD() {
+        const container = document.getElementById('tf-container');
+        dataPartD.forEach((item, idx) => {
+            container.innerHTML += `
+            <div class="tf-row" id="tf${idx}">
+                <div class="tf-statement">${item.q}</div>
+                <div class="tf-options">
+                    <label><input type="radio" name="tf${idx}" value="true"> ĐÚNG</label>
+                    <label><input type="radio" name="tf${idx}" value="false"> SAI</label>
+                </div>
+                <div class="feedback" style="width: 100%; margin-top:5px;"></div>
+            </div>`;
+        });
+    }
+
+    // --- GRADING ---
+    function submitAll() {
+        let score = 0;
+        let correctCount = 0;
+        let totalItems = 0;
+
+        // 1. Grade Part A (4 items)
+        const itemsA = document.querySelectorAll('.draggable-item');
+        totalItems += itemsA.length;
+        let correctA = 0;
+        
+        itemsA.forEach(item => {
+            const id = item.dataset.id;
+            const zone = item.parentNode.id;
+            let isCorrect = false;
+
+            if (zone === 'zone-pros' && dataPartA.pros.includes(id)) isCorrect = true;
+            if (zone === 'zone-cons' && dataPartA.cons.includes(id)) isCorrect = true;
+
+            item.style.border = isCorrect ? '2px solid green' : '2px solid red';
+            if (isCorrect) correctA++;
+        });
+        
+        correctCount += correctA;
+        
+        // 2. Grade Part B (4 pairs)
+        totalItems += dataPartB.length;
+        let correctB = 0;
+        dataPartB.forEach(item => {
+            const userRightId = matchesB[item.id];
+            const leftEl = document.getElementById(`left-${item.id}`);
+            if (userRightId === item.id) {
+                correctB++;
+                if(leftEl) leftEl.innerHTML += " ✅";
+            } else {
+                 if(leftEl) leftEl.innerHTML += " ❌";
+            }
+        });
+        correctCount += correctB;
+
+        // 3. Grade Part C (10 questions)
+        totalItems += dataPartC.length;
+        let correctC = 0;
+        dataPartC.forEach((item, idx) => {
+            const inputs = document.getElementsByName(`q${idx}`);
+            const block = document.getElementById(`q${idx}`);
+            const feedback = block.querySelector('.feedback');
+            let answered = false;
+            let userAns = -1;
+
+            for(let i=0; i<inputs.length; i++) {
+                if(inputs[i].checked) {
+                    answered = true;
+                    userAns = parseInt(inputs[i].value);
+                    break;
+                }
+            }
+
+            if (answered && userAns === item.ans) {
+                correctC++;
+                block.style.borderLeft = "5px solid var(--success)";
+                feedback.innerHTML = "Chính xác!";
+                feedback.className = "feedback correct";
+            } else {
+                block.style.borderLeft = "5px solid var(--error)";
+                feedback.innerHTML = `Sai rồi. Đáp án đúng là: <b>${String.fromCharCode(65 + item.ans)}. ${item.opts[item.ans]}</b>`;
+                feedback.className = "feedback incorrect";
+            }
+        });
+        correctCount += correctC;
+
+        // 4. Grade Part D (4 questions)
+        totalItems += dataPartD.length;
+        let correctD = 0;
+        dataPartD.forEach((item, idx) => {
+            const inputs = document.getElementsByName(`tf${idx}`);
+            const row = document.getElementById(`tf${idx}`);
+            // Note: row.querySelector('.feedback') targets the *last* child which is feedback
+            // better to use querySelector explicitly
+            const feedback = row.getElementsByClassName('feedback')[0]; 
+            
+            let userVal = null;
+            for(let i=0; i<inputs.length; i++) {
+                if(inputs[i].checked) userVal = inputs[i].value;
+            }
+
+            const correctVal = item.ans.toString();
+            
+            if (userVal === correctVal) {
+                correctD++;
+                row.style.backgroundColor = "#E8F5E9";
+            } else {
+                row.style.backgroundColor = "#FFEBEE";
+                feedback.innerHTML = `Đáp án: ${item.ans ? 'ĐÚNG' : 'SAI'}`;
+                feedback.className = "feedback incorrect";
+            }
+        });
+        correctCount += correctD;
+
+        // Calculate Final Score (Scale 10)
+        // Total "Ticks" = 4 + 4 + 10 + 4 = 22
+        const finalScore = (correctCount / totalItems) * 10;
+        
+        showResult(finalScore, correctCount, totalItems);
+    }
+
+    function showResult(score, correct, total) {
+        const panel = document.getElementById('result-panel');
+        const scoreDisplay = document.getElementById('score-display');
+        const msgDisplay = document.getElementById('result-msg');
+        
+        panel.style.display = 'block';
+        scoreDisplay.textContent = score.toFixed(1);
+        document.getElementById('correct-count').textContent = correct;
+        document.getElementById('total-count').textContent = total;
+
+        if (score >= 9) msgDisplay.textContent = "Xuất sắc! 🌟";
+        else if (score >= 7) msgDisplay.textContent = "Tốt! 👍";
+        else if (score >= 5) msgDisplay.textContent = "Cần luyện thêm! 💪";
+        else msgDisplay.textContent = "Xem lại bài nhé! 📚";
+
+        panel.scrollIntoView({behavior: "smooth"});
+    }
+
+    function resetAll() {
+        if(confirm("Bạn có chắc chắn muốn làm lại từ đầu không?")) {
+            location.reload();
+        }
+    }
+
+    // Run Init
+    init();
+
+</script>
+
+</body>
+</html>
